@@ -14,9 +14,14 @@ const BANK_TEXT = `ABOUT ABOVE ACROSS ACTION ACTOR ACUTE ADAPT ADMIT ADOPT ADULT
 
 export const WORD_BANK = new Set(BANK_TEXT.split(/\s+/).filter(Boolean));
 
-export function findRescueWord(tail, signal, used) {
+export function findRescueWord(tail, signal, used, options = {}) {
   const words = [...WORD_BANK].sort();
-  return words.find((word) =>
-    word.length >= 4 && word.includes(tail) && word.includes(signal) && !used.has(word)
-  ) ?? null;
+  const minLength = options.minLength ?? 4;
+  const startsWith = options.startsWith ?? null;
+  return words.find((word) => {
+    if (word.length < minLength || used.has(word) || !word.includes(tail)) return false;
+    if (startsWith && !word.startsWith(startsWith)) return false;
+    if (signal && !startsWith && !word.includes(signal)) return false;
+    return true;
+  }) ?? null;
 }

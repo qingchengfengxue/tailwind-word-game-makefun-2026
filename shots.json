@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.png", "query": "?shot=cover&seed=1" },
-  { "name": "2-rules.png", "query": "?shot=rules&seed=1" },
-  { "name": "3-flight.png", "query": "?shot=play&seed=1" },
-  { "name": "4-finish.png", "query": "?shot=end&seed=1" }
+  { "name": "1-cover.png", "query": "?shot=cover&seed=3" },
+  { "name": "2-cups.png", "query": "?shot=cups&seed=3" },
+  { "name": "3-loop.png", "query": "?shot=loop&seed=3" },
+  { "name": "4-finish.png", "query": "?shot=end&seed=3" }
 ]
