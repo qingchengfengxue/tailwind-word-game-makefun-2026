@@ -36,6 +36,11 @@ function accept(word, usedHint) {
   state.chain.push({ word, points: breakdown.total, tail: tailOf(word) });
   state.score += breakdown.total;
   state.used.add(word);
+  state.streak += 1;
+  if (breakdown.total > state.bestPoints) {
+    state.bestPoints = breakdown.total;
+    state.bestWord = word;
+  }
   state.tail = tailOf(word);
   state.round += 1;
   state.feedback = {
@@ -77,6 +82,12 @@ function rescue() {
   state.score -= 30;
   state.chain.push({ word, points: Math.max(0, breakdown.total - 30), tail: tailOf(word) });
   state.used.add(word);
+  state.gusts += 1;
+  state.streak = 0;
+  if (breakdown.total > state.bestPoints) {
+    state.bestPoints = breakdown.total;
+    state.bestWord = word;
+  }
   state.tail = tailOf(word);
   state.round += 1;
   state.feedback = {
@@ -91,33 +102,35 @@ function rescue() {
 
 function shotState(mode) {
   const s = initialState();
-  if (mode === "start") {
+  if (mode === "start" || mode === "rules") {
     s.phase = "intro";
     return s;
   }
   s.phase = "play";
-  if (mode === "play") {
-    for (const word of ["GAME", "TIME", "MEMO"]) {
-      const pts = scoreWord(word, s.signal, 0).total;
-      s.chain.push({ word, points: pts, tail: tailOf(word) });
-      s.score += pts;
-      s.used.add(word);
-      s.tail = tailOf(word);
-      s.round += 1;
-      s.signal = ROUNDS[Math.min(s.round, ROUNDS.length - 1)].signal;
+  const words = mode === "cover" ? ["GAME", "TIME", "MEMO", "MOON"]
+    : mode === "play" ? ["GAME", "TIME", "MEMO", "MOON", "ONION", "ONCE"]
+      : ROUNDS.map((r) => r.intended);
+  for (const word of words) {
+    const pts = scoreWord(word, s.signal, 0).total;
+    s.chain.push({ word, points: pts, tail: tailOf(word) });
+    s.score += pts;
+    s.used.add(word);
+    s.streak += 1;
+    if (pts > s.bestPoints) {
+      s.bestPoints = pts;
+      s.bestWord = word;
     }
-    s.feedback = { kind: "ok", text: "MEMO flew: 45 points. New tail MO. Catch the O." };
-  } else if (mode === "end") {
-    for (let i = 0; i < ROUNDS.length; i++) {
-      const word = ROUNDS[i].intended;
-      const pts = scoreWord(word, s.signal, 0).total;
-      s.chain.push({ word, points: pts, tail: tailOf(word) });
-      s.score += pts;
-      s.used.add(word);
-      s.tail = tailOf(word);
-      s.round += 1;
-      if (i + 1 < ROUNDS.length) s.signal = ROUNDS[i + 1].signal;
-    }
+    s.tail = tailOf(word);
+    s.round += 1;
+    if (s.round < ROUNDS.length) s.signal = ROUNDS[s.round].signal;
+  }
+  const last = words[words.length - 1];
+  const lastPoints = s.chain[s.chain.length - 1].points;
+  if (mode === "cover") {
+    s.feedback = { kind: "ok", text: `${last} flew: ${lastPoints} points. New tail ${s.tail}. Catch the ${s.signal}.` };
+  } else if (mode === "play") {
+    s.feedback = { kind: "ok", text: `${last} flew: ${lastPoints} points. New tail ${s.tail}. The final signal is ${s.signal}.` };
+  } else {
     s.phase = "done";
     s.feedback = { kind: "idle", text: "Relay complete." };
   }
@@ -125,8 +138,7 @@ function shotState(mode) {
 }
 
 const shot = new URLSearchParams(location.search).get("shot");
-if (shot === "start") state = shotState("start");
-if (shot === "play") state = shotState("play");
-if (shot === "end") state = shotState("end");
+if (shot === "start" || shot === "rules") state = shotState(shot);
+if (shot === "cover" || shot === "play" || shot === "end") state = shotState(shot);
 
 paint();

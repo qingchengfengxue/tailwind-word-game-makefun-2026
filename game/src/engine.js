@@ -45,6 +45,10 @@ export function initialState() {
     used: new Set(["STREAM"]),
     feedback: { kind: "idle", text: "Press Take off to begin the relay." },
     hintsUsed: 0,
+    streak: 0,
+    bestWord: "",
+    bestPoints: 0,
+    gusts: 0,
     history: [],
   };
 }

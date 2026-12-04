@@ -40,11 +40,25 @@ function board(state) {
     </section>`;
 }
 
-function sidePanel() {
+function pilotLog(state) {
+  const flown = state.chain.length - 1;
+  const best = state.bestWord ? `${state.bestWord} +${state.bestPoints}` : "—";
+  const route = ROUNDS.map((r, i) => `<span class="${i === state.round ? "now" : i < state.round ? "done" : ""}">${esc(r.signal)}</span>`).join("");
+  return `
+    <div class="log">
+      <div class="logrow"><span>Relay streak</span><b>${state.streak}</b></div>
+      <div class="logrow"><span>Gusts used</span><b>${state.gusts}</b></div>
+      <div class="logrow"><span>Best word</span><b>${esc(best)}</b></div>
+      <div class="route"><span>Signal route ${flown}/${ROUNDS.length}</span><div>${route}</div></div>
+    </div>`;
+}
+
+function sidePanel(state) {
   return `
     <aside class="card">
       <h2>How Tailwind works</h2>
       ${rulesList()}
+      ${pilotLog(state)}
       <div class="example">
         <b>Example:</b> STREAM leaves tail <b>AM</b>. With signal <b>G</b>, <b>GAME</b> works because it carries AM and G. Its new tail is ME. Scoring is length × 10, plus 5 for the signal (25 for J/K/Q/X/Z), plus 10 when every letter is unique.
       </div>
@@ -83,7 +97,7 @@ export function render(state, root) {
         <div class="stat"><span>Leg</span><strong>${Math.min(state.round + 1, ROUNDS.length)}/${ROUNDS.length}</strong></div>
       </div>
     </header>
-    <main class="grid">${board(state)}${sidePanel()}</main>
+    <main class="grid">${board(state)}${sidePanel(state)}</main>
     ${state.phase === "intro" ? intro() : ""}
     ${state.phase === "done" ? finish(state) : ""}`;
   document.getElementById("status").textContent = state.feedback.text;
